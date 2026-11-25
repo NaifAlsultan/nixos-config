@@ -23,6 +23,7 @@
   home.sessionVariables.NIXPKGS_ALLOW_UNFREE = "1";
 
   home.packages = with pkgs; [
+    btop
     obsidian
     typst
     unzip
