@@ -22,4 +22,6 @@
   ];
 
   services.hyprpolkitagent.enable = true;
+
+  services.wl-clip-persist.enable = true;
 }
