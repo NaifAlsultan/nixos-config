@@ -46,6 +46,9 @@ in
       share = "disabled";
       default_agent = "assistant";
     };
+    context = ''
+      Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
+    '';
     # Claude Code's base prompt stays underneath with the Claude Agent provider;
     # this counters its coding-only framing.
     agents.assistant = ''
