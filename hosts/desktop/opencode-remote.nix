@@ -13,13 +13,11 @@ let
   shared = "/home/naif/shared";
   port = 4096;
   url = "http://127.0.0.1:${toString port}";
-  # Readable by wheel, outside the sandbox.
   passwordFile = "/var/lib/opencode-remote-password/password";
 
   opencode = hm.programs.opencode.package;
   claude = hm.programs.claude-code.finalPackage;
 
-  # Mounted read-only, so the server can't change its own config.
   configDir = pkgs.linkFarm "opencode-remote-config" (
     lib.mapAttrsToList (name: file: {
       name = lib.removePrefix "opencode/" name;
@@ -31,12 +29,10 @@ let
     lib.generators.toGitINI {
       inherit (hm.programs.git.settings) user;
       init.defaultBranch = "main";
-      # Work trees in ~/remote belong to naif.
       safe.directory = "*";
     }
   );
 
-  # Both users can write, including new files, whatever their umask.
   acl = lib.concatStringsSep "," [
     "u:${user}:rwX"
     "u:naif:rwX"
@@ -88,7 +84,6 @@ let
           echo "                unless already in ~/remote or ~/shared"
           ;;
         *)
-          # The server takes the current directory as the location.
           case "$PWD" in
             ${workspace} | ${workspace}/* | ${shared} | ${shared}/*) ;;
             *) cd ${workspace} ;;
@@ -181,7 +176,6 @@ in
       ];
       BindReadOnlyPaths = [ "${configDir}:${stateDir}/.config/opencode" ];
 
-      # Internet only, plus Tailscale's MagicDNS resolver.
       IPAddressDeny = [
         "link-local"
         "multicast"
@@ -202,7 +196,7 @@ in
       ProtectSystem = "strict";
       ProtectHome = "tmpfs";
       PrivateTmp = true;
-      # The GPU for agent-browser's WebGL: its software fallback is a bot signal. Otherwise as PrivateDevices.
+      # agent-browser needs the GPU for WebGL: its software fallback is a bot signal.
       PrivateDevices = false;
       DevicePolicy = "closed";
       DeviceAllow = [ "/dev/dri/renderD128 rw" ];

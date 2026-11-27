@@ -1,4 +1,3 @@
-# Ayu Mirage colours, as hex without the leading '#'.
 rec {
   background = "1f2430";
   backgroundAlt = "212733";
@@ -10,7 +9,6 @@ rec {
   yellow = "fdcc60";
   red = "f08778";
 
-  # Terminal colours 0-15.
   ansi = [
     backgroundAlt
     red

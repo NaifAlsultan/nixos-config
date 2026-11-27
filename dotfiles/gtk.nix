@@ -10,6 +10,5 @@
   };
 
   gtk.enable = true;
-  # Also sets the portal's color-scheme, which Chromium and LibreWolf follow.
   gtk.colorScheme = "dark";
 }

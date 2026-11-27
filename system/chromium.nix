@@ -12,7 +12,6 @@
     defaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
     defaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
     extraOpts = {
-      # Installed automatically but can be disabled, unlike the `extensions` option.
       ExtensionSettings =
         let
           normal = {
@@ -25,14 +24,11 @@
           "eimadpbcbfnmbkopoojfekhnkhdbieeh" = normal; # Dark Reader
         };
       DefaultSearchProviderName = "DuckDuckGo";
-      # Passwords live in KeePassXC; Chromium's own store is only weakly encrypted.
       PasswordManagerEnabled = false;
       TranslateEnabled = false;
       DefaultBrowserSettingEnabled = false;
-      # Ask where to save every download.
       PromptForDownloadLocation = true;
 
-      # Privacy: no telemetry, Google web services, ad tracking, or account sync.
       MetricsReportingEnabled = false;
       UrlKeyedAnonymizedDataCollectionEnabled = false;
       SpellCheckServiceEnabled = false;

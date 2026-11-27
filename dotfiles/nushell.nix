@@ -3,7 +3,6 @@
 {
   programs.nushell = {
     enable = true;
-    # Copies to the clipboard: wl-copy on Wayland, pbcopy on macOS.
     shellAliases.c = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else "wl-copy";
     settings = {
       color_config.shape_garbage = "red";

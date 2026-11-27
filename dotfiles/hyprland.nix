@@ -4,7 +4,6 @@ let
   theme = import ./theme.nix;
 in
 {
-  # UWSM exports these (including the cursor theme) to the whole session.
   xdg.configFile."uwsm/env".source =
     "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
 
@@ -13,7 +12,6 @@ in
     package = null;
     portalPackage = null;
     configType = "lua";
-    # UWSM starts the session targets and XDG autostart instead.
     systemd.enable = false;
     extraConfig = ''
       local mainMod = "SUPER"
@@ -66,7 +64,6 @@ in
           },
       })
 
-      -- Apps run in their own systemd units, not inside Hyprland's.
       hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("uwsm app -- ghostty"))
       hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("uwsm app -- librewolf"))
       hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm app -- obsidian"))

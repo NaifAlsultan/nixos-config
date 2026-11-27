@@ -44,9 +44,7 @@
     '';
   };
 
-  # Claude Code saves changes (e.g. /effort) to settings.json, which fails on a
-  # store link. Keep Home Manager's generated file but install a writable copy,
-  # reset to the declared settings on every switch.
+  # Claude Code writes to settings.json (e.g. /effort), which fails on a store link.
   home.file."${config.programs.claude-code.configDir}/settings.json".enable = false;
   home.activation.claudeCodeSettings =
     let

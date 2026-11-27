@@ -6,17 +6,15 @@
 }:
 
 {
-  # Settings are left unset here: a store-managed keepassxc.ini is read-only
-  # and KeePassXC reports an error on every start (home-manager#8257).
   programs.keepassxc.enable = true;
 
-  # So KeePassXC gets a writable copy, reset to these values on every switch.
+  # Not programs.keepassxc.settings: KeePassXC errors on every start when its
+  # config is a read-only store link (home-manager#8257).
   home.activation.keepassxcSettings =
     let
       settings = (pkgs.formats.ini { }).generate "keepassxc.ini" {
         General = {
           ConfigVersion = 2;
-          # Keeps the previous version as Database.old.kdbx, to undo a bad merge.
           BackupBeforeSave = true;
         };
         PasswordGenerator = {

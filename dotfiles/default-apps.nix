@@ -11,6 +11,5 @@
       "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     };
   };
-  # Replaces the mimeapps.list that apps had written by hand.
   xdg.configFile."mimeapps.list".force = true;
 }

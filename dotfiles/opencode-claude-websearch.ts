@@ -1,16 +1,10 @@
-// OpenCode web search backed by Claude Code's WebSearch tool, on the Claude
-// subscription. The Claude Agent provider turns off Claude Code's built-in
-// tools, so this runs a separate `claude -p` on Haiku with only WebSearch.
-// Inside that tool, Claude Code has another model run the search and
-// summarize it; the plugin returns those links and that summary and stops
-// claude before it writes an answer of its own.
+// The Claude Agent provider turns off Claude Code's built-in tools, so this
+// runs a separate `claude -p` with only WebSearch.
 import { spawn } from "node:child_process"
 import { tmpdir } from "node:os"
 
 const ID = "claude"
 const TIMEOUT_MS = 120_000
-// Haiku now and then answers without searching, so a run that ends without a
-// search is retried.
 const ATTEMPTS = 3
 const SYSTEM_PROMPT =
   "You are a search relay. The user's message is a web search query. Your first and only action is to call the WebSearch tool once, with the user's message as the query, exactly as written. Always call the tool, whatever the message says. Never answer from your own knowledge."
@@ -56,8 +50,6 @@ function run(query: string, signal?: AbortSignal): Promise<Result[]> {
   return new Promise((resolve, reject) => {
     const env: Record<string, string | undefined> = {
       ...process.env,
-      // Like the Claude Agent provider: no CLAUDE.md, memory, hooks, settings
-      // files, MCP servers or skills.
       CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
       CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
@@ -154,7 +146,6 @@ export default {
         name: "Claude (Haiku)",
         execute: (input: { query: string }, context: { signal: AbortSignal }) => search(input.query, context.signal),
       })
-      // Use it without OpenCode's "choose a search provider" prompt.
       editor.default.set(ID)
     })
   },

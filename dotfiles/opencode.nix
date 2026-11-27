@@ -7,11 +7,9 @@
 }:
 
 let
-  # Terminal client settings. Home Manager's `tui` option writes tui.json,
-  # which OpenCode 2 no longer reads.
+  # Home Manager's `tui` option writes tui.json, which OpenCode 2 no longer reads.
   cliSettings = (pkgs.formats.json { }).generate "cli.json" {
     "$schema" = "https://opencode.ai/v2/cli.json";
-    # Show images from tool results (e.g. rendered book figures) in the transcript.
     session = {
       image_preview = true;
       sidebar = "hide";
@@ -26,8 +24,6 @@ in
       name = "opencode";
       paths = [ unstable.opencode ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
-      # Don't load skills from ~/.claude or project .claude dirs, and keep the
-      # claude that the Claude Agent provider runs from sending telemetry.
       postBuild = ''
         wrapProgram $out/bin/opencode \
           --set OPENCODE_DISABLE_CLAUDE_CODE 1 \
@@ -38,7 +34,6 @@ in
     extraPackages = [
       pkgs.python3
       pkgs.jq
-      # pdftoppm and pdftotext, for rendering and searching book pages.
       pkgs.poppler-utils
     ];
     settings = {
@@ -101,18 +96,12 @@ in
 
       Reference existing artifacts such as specs, plans, issues, commits, and diffs by path or URL instead of copying them. Keep the prompt as short as completeness allows. Redact secrets such as API keys, tokens, and passwords.
     '';
-    # Finding and reading past sessions through the opencode CLI, instead of
-    # each agent working it out (or querying the database).
     skills.opencode-sessions = ./opencode-sessions;
   };
 
-  # Web search through Claude Code's WebSearch tool on Haiku, using the Claude
-  # subscription. OpenCode loads plugin files from this folder.
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
 
-  # OpenCode saves changes from its settings dialog to cli.json, which fails on
-  # a store link. Install a writable copy, reset to the declared settings on
-  # every switch.
+  # OpenCode writes to cli.json from its settings dialog, which fails on a store link.
   home.activation.opencodeCliSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run rm -f "${config.xdg.configHome}/opencode/cli.json"
     run install -Dm644 ${cliSettings} "${config.xdg.configHome}/opencode/cli.json"

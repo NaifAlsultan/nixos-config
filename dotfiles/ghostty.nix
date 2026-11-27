@@ -3,8 +3,6 @@
 let
   theme = import ./theme.nix;
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  # The Mac uses cmd where Linux uses ctrl (or ctrl+shift, since ctrl+c
-  # interrupts the running program).
   mod = if isDarwin then "cmd" else "ctrl";
   shiftMod = if isDarwin then "cmd" else "ctrl+shift";
 in
@@ -27,7 +25,6 @@ in
 
       palette = lib.imap0 (i: c: "${toString i}=#${c}") theme.ansi;
 
-      # Keep Ghostty as a single-surface terminal, like Alacritty.
       gtk-single-instance = false;
       gtk-titlebar = false;
       window-decoration = "server";
@@ -74,7 +71,6 @@ in
         "shift+end=scroll_to_bottom"
         "${shiftMod}+f=start_search"
         "performable:escape=end_search"
-        # Opens in the current terminal's folder, which Nushell reports.
         "${shiftMod}+n=new_window"
       ];
     };

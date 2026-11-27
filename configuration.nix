@@ -68,7 +68,6 @@
 
   programs.hyprland = {
     enable = true;
-    # Ties the session's services to Hyprland, so logging out stops them.
     withUWSM = true;
     xwayland.enable = true;
   };
@@ -88,7 +87,6 @@
     ];
   };
 
-  # Flakes only: no unpinned channels alongside the flake's nixpkgs.
   nix.channel.enable = false;
 
   nix.gc = {
