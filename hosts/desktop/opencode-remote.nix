@@ -69,7 +69,7 @@ let
           link="https://$host/auth/connect/$code"
           qrencode -t ansiutf8 "$link"
           echo "$link"
-          echo "The link works once, within 5 minutes. The browser then stays signed in for 30 days."
+          echo "The link works once, within 5 minutes. The app or browser then stays signed in for 30 days."
           ;;
         claude-login)
           cd /
@@ -78,7 +78,7 @@ let
         help | -h | --help)
           echo "usage: opencode-remote [pair | claude-login | OPENCODE ARGS...]"
           echo
-          echo "  pair          print a one-time sign-in link and QR code for a browser"
+          echo "  pair          print a one-time pairing link and QR code for the app or a browser"
           echo "  claude-login  sign the server in to Claude"
           echo "  (otherwise)   run opencode against the sandboxed server, in ~/remote"
           echo "                unless already in ~/remote or ~/shared"

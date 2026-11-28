@@ -57,7 +57,8 @@ can access `~/remote` and `~/shared`, nothing else in the home directory.
    ```
 
 3. With Tailscale on the iPhone, run `opencode-remote pair` and scan the QR
-   code. Safari stays signed in for 30 days.
+   code from the OpenCode app. The app stays signed in for 30 days; the link
+   also works in Safari.
 
 ### Use
 
