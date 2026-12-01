@@ -102,8 +102,12 @@ in
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
 
   # OpenCode writes to cli.json from its settings dialog, which fails on a store link.
-  home.activation.opencodeCliSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    run rm -f "${config.xdg.configHome}/opencode/cli.json"
-    run install -Dm644 ${cliSettings} "${config.xdg.configHome}/opencode/cli.json"
-  '';
+  home.activation.opencodeCliSettings =
+    let
+      target = "${config.xdg.configHome}/opencode/cli.json";
+    in
+    lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      run install -Dm644 ${cliSettings} "${target}.new"
+      run mv -fT "${target}.new" "${target}"
+    '';
 }
