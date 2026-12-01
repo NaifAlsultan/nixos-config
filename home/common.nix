@@ -9,6 +9,7 @@
   imports = [
     ../dotfiles/claude-code.nix
     ../dotfiles/direnv.nix
+    ../dotfiles/gh.nix
     ../dotfiles/ghostty.nix
     ../dotfiles/git.nix
     ../dotfiles/helix.nix
