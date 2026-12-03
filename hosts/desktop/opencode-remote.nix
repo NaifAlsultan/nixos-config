@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -16,6 +17,8 @@ let
   passwordFile = "/var/lib/opencode-remote-password/password";
 
   opencode = hm.programs.opencode.package;
+  agentBrowser = inputs.agent-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  remoteProfiles = "${stateDir}/.local/share/agent-browser/profiles";
   claude = hm.programs.claude-code.finalPackage;
 
   configDir = pkgs.linkFarm "opencode-remote-config" (
@@ -56,6 +59,8 @@ let
       pkgs.curl
       pkgs.jq
       pkgs.qrencode
+      pkgs.util-linux
+      agentBrowser
       config.services.tailscale.package
     ];
     text = ''
@@ -75,11 +80,43 @@ let
           cd /
           exec sudo -u ${user} -H ${claude}/bin/claude auth login
           ;;
+        browser-login)
+          name=''${2-main}
+          if [[ ! $name =~ ^[A-Za-z0-9_-]{1,40}$ ]]; then
+            echo "A profile name is 1 to 40 letters, digits, - or _." >&2
+            exit 2
+          fi
+          agent-browser login "$name"
+          ours=''${XDG_DATA_HOME:-$HOME/.local/share}/agent-browser/profiles/$name
+          theirs=${remoteProfiles}/$name
+          sudo install -d -m 0700 -o ${user} -g ${user} ${stateDir}/.local ${stateDir}/.local/share ${stateDir}/.local/share/agent-browser ${remoteProfiles}
+          if sudo test -e "$theirs/lock" && ! sudo flock --nonblock "$theirs/lock" true; then
+            echo "The server's agents are using the profile $name. Try again once they've closed it." >&2
+            exit 1
+          fi
+          sudo rm -rf "$theirs.new"
+          copied=0
+          flock --nonblock --conflict-exit-code 75 "$ours/lock" sudo cp -a "$ours" "$theirs.new" || copied=$?
+          if [[ $copied == 75 ]]; then
+            echo "Your agents are using the profile $name. Try again once they've closed it." >&2
+            exit 1
+          elif [[ $copied != 0 ]]; then
+            exit "$copied"
+          fi
+          sudo chown -R ${user}:${user} "$theirs.new"
+          sudo rm -rf "$theirs"
+          sudo mv "$theirs.new" "$theirs"
+          echo "Copied the profile $name to the remote server. If it's new there, restart the server so its agents see it:"
+          echo "  sudo systemctl restart opencode-remote"
+          ;;
         help | -h | --help)
-          echo "usage: opencode-remote [pair | claude-login | OPENCODE ARGS...]"
+          echo "usage: opencode-remote [pair | claude-login | browser-login [name] | OPENCODE ARGS...]"
           echo
           echo "  pair          print a one-time pairing link and QR code for the app or a browser"
           echo "  claude-login  sign the server in to Claude"
+          echo "  browser-login [name]"
+          echo "                sign in to sites in your agent-browser profile (default: main),"
+          echo "                then copy it to the server for its agents"
           echo "  (otherwise)   run opencode against the sandboxed server, in ~/remote"
           echo "                unless already in ~/remote or ~/shared"
           ;;
