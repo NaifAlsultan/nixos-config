@@ -9,6 +9,8 @@ let
   agentBrowser = inputs.agent-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
+  home-manager.users.naif.home.packages = [ agentBrowser ];
+
   home-manager.users.naif.programs.opencode.settings.mcp.servers.agent-browser = {
     type = "local";
     command = [ (lib.getExe agentBrowser) ];
