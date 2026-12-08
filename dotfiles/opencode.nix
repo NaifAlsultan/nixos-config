@@ -98,20 +98,20 @@ in
     '';
     commands.research = ''
       ---
-      description: Research a question with parallel DeepSeek subagents
+      description: Research a question with DeepSeek subagents
       ---
 
       <question>
       $ARGUMENTS
       </question>
 
-      Research the question above carefully and thoroughly.
+      Research the question above thoroughly.
 
-      You're the orchestrator and the brain. Do the research through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#max` (DeepSeek V4.1 Flash, max variant, not the free version). Spawn as many as the question deserves, in parallel.
+      You're the orchestrator. Do the research through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#max`. Spawn as many as the question deserves.
 
-      Their prompts have to stand on their own, since they start with no context. Ask them to cite sources with dates, never make things up, write their full report to a file in a research folder here, and send you back a short summary.
+      Ask them to cite sources with dates and never make things up.
 
-      Check the claims the answer depends on, chase down gaps and conflicts with follow-up subagents, and keep me posted as findings come in. If a subagent seems stuck, tell me so I can stop it. Finish with a clear answer, not a survey.
+      Check the claims the answer depends on, and chase down gaps and conflicts with follow-up subagents. Finish with a clear answer, not a survey.
     '';
   };
 
