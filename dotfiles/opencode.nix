@@ -96,6 +96,23 @@ in
 
       Reference existing artifacts such as specs, plans, issues, commits, and diffs by path or URL instead of copying them. Keep the prompt as short as completeness allows. Redact secrets such as API keys, tokens, and passwords.
     '';
+    commands.research = ''
+      ---
+      description: Research a question with parallel DeepSeek subagents
+      ---
+
+      <question>
+      $ARGUMENTS
+      </question>
+
+      Research the question above carefully and thoroughly.
+
+      You're the orchestrator and the brain. Do the research through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#max` (DeepSeek V4.1 Flash, max variant, not the free version). Spawn as many as the question deserves, in parallel.
+
+      Their prompts have to stand on their own, since they start with no context. Ask them to cite sources with dates, never make things up, write their full report to a file in a research folder here, and send you back a short summary.
+
+      Check the claims the answer depends on, chase down gaps and conflicts with follow-up subagents, and keep me posted as findings come in. If a subagent seems stuck, tell me so I can stop it. Finish with a clear answer, not a survey.
+    '';
   };
 
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
