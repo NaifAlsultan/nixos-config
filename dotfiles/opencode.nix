@@ -109,7 +109,7 @@ in
 
       You're the orchestrator. Do the research through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#max`. Spawn as many as the question deserves.
 
-      Ask them to cite sources with dates and never make things up.
+      Ask them to cite sources and use the browser when webfetch fails.
 
       Check the claims the answer depends on, and chase down gaps and conflicts with follow-up subagents. Finish with a clear answer, not a survey.
     '';
