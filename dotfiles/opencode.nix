@@ -113,6 +113,23 @@ in
 
       Check the claims the answer depends on, and chase down gaps and conflicts with follow-up subagents. Finish with a clear answer, not a survey.
     '';
+    commands.delegate = ''
+      ---
+      description: Delegate a task to DeepSeek subagents
+      ---
+
+      <task>
+      $ARGUMENTS
+      </task>
+
+      Carry out the task above.
+
+      You're the orchestrator. Do the work through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#max`. Split it into as many as the task deserves.
+
+      If the task needs the web, ask them to use the browser when webfetch fails.
+
+      Review their work before you accept it, and send follow-up subagents to fix what falls short.
+    '';
   };
 
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
