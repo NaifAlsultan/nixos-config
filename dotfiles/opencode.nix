@@ -96,6 +96,19 @@ in
 
       Reference existing artifacts such as specs, plans, issues, commits, and diffs by path or URL instead of copying them. Keep the prompt as short as completeness allows. Redact secrets such as API keys, tokens, and passwords.
     '';
+    commands.swarm = ''
+      ---
+      description: Do a task with DeepSeek subagents
+      ---
+
+      <task>
+      $ARGUMENTS
+      </task>
+
+      Do the task above through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#high` or `opencode-go/deepseek-v4.1-flash#max`, whichever each part needs. Split it into as many as the task deserves, and review their work before you accept it. If it needs the web, tell them to use the browser when webfetch fails.
+
+      This applies only to this task. Once it's done, go back to working as you normally would.
+    '';
   };
 
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
