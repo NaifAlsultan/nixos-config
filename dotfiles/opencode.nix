@@ -42,7 +42,7 @@ in
       default_agent = "assistant";
     };
     context = ''
-      Speak only when the work is done or you need me. Do not speak between tool calls.
+      Speak only when the work is done or you need me. You can think between tool calls, but you should not speak.
 
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
     '';
