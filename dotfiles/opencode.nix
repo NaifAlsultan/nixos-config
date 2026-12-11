@@ -42,6 +42,8 @@ in
       default_agent = "assistant";
     };
     context = ''
+      Speak only when the work is done or you need me. Do not speak between tool calls.
+
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
     '';
     # Claude Code's base prompt stays underneath with the Claude Agent provider;
