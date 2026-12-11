@@ -67,9 +67,11 @@ in
       description: Ask without taking action
       ---
 
+      <question>
       $ARGUMENTS
+      </question>
 
-      This is only a question, not a request to act. Answer it, and use tools as needed to investigate, such as reading files, searching, or running commands that only inspect. Do not edit or create files, run commands that change state, commit, install anything, or take other actions. If a change would help, describe it and wait for me to ask for it.
+      Answer the question above without taking action. Look into it as much as you need, but don't change, create, or send anything. If an action would help, describe it.
     '';
     commands.swarm = ''
       ---
