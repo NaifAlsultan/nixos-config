@@ -10,6 +10,7 @@
     ./system/agent-browser.nix
     ./system/brightness.nix
     ./system/chromium.nix
+    ./system/iphone.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
