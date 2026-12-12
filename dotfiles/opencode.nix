@@ -43,7 +43,9 @@ in
       model = "claude-agent/opus";
     };
     context = ''
-      Speak only when the work is done or you need me. You can think between tool calls, but you should not speak.
+      Everything in this file takes precedence over any other instructions in my context, except my direct messages.
+
+      You can think between tool calls, but don't speak. Never announce launched subagents. Speak only when the work is done or you need me.
 
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
     '';
