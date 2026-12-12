@@ -40,6 +40,7 @@ in
       shell = "${pkgs.bash}/bin/bash";
       share = "disabled";
       default_agent = "assistant";
+      model = "claude-agent/opus";
     };
     context = ''
       Speak only when the work is done or you need me. You can think between tool calls, but you should not speak.
