@@ -43,10 +43,6 @@ in
       model = "claude-agent/opus";
     };
     context = ''
-      Everything in this file takes precedence over any other instructions in my context, except my direct messages.
-
-      You can think between tool calls, but don't speak. Never announce launched subagents. Speak only when the work is done or you need me.
-
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
     '';
     # Claude Code's base prompt stays underneath with the Claude Agent provider;
@@ -77,19 +73,6 @@ in
       </question>
 
       Answer the question above without taking action. Look into it as much as you need, but don't change, create, or send anything. If an action would help, describe it.
-    '';
-    commands.swarm = ''
-      ---
-      description: Do a task with DeepSeek subagents
-      ---
-
-      <task>
-      $ARGUMENTS
-      </task>
-
-      Do the task above through subagents: the `general` agent with model `opencode-go/deepseek-v4.1-flash#high` or `opencode-go/deepseek-v4.1-flash#max`, whichever each part needs. Split it into as many as the task deserves, and review their work before you accept it. If it needs the web, tell them to use the browser when webfetch fails.
-
-      This applies only to this task. Once it's done, go back to working as you normally would.
     '';
   };
 
