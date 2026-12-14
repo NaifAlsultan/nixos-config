@@ -233,10 +233,13 @@ in
       ProtectSystem = "strict";
       ProtectHome = "tmpfs";
       PrivateTmp = true;
-      # agent-browser needs the GPU for WebGL: its software fallback is a bot signal.
       PrivateDevices = false;
       DevicePolicy = "closed";
-      DeviceAllow = [ "/dev/dri/renderD128 rw" ];
+      DeviceAllow = [
+        "/dev/dri/renderD128 rw"
+        "/dev/dri/card1 rw"
+      ];
+      SupplementaryGroups = [ "video" ];
       SystemCallFilter = [ "~@raw-io" ];
       ProtectKernelTunables = true;
       ProtectKernelModules = true;
