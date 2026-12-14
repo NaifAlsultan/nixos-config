@@ -17,6 +17,14 @@ let
   passwordFile = "/var/lib/opencode-remote-password/password";
 
   opencode = hm.programs.opencode.package;
+  serverClient = pkgs.symlinkJoin {
+    name = "opencode-remote-client";
+    paths = [ opencode ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/opencode --add-flags "--server ${url}"
+    '';
+  };
   agentBrowser = inputs.agent-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
   remoteProfiles = "${stateDir}/.local/share/agent-browser/profiles";
   claude = hm.programs.claude-code.finalPackage;
@@ -181,7 +189,7 @@ in
       "opencode-remote-password.service"
     ];
     path = [
-      opencode
+      serverClient
       claude
       pkgs.git
       pkgs.typst
