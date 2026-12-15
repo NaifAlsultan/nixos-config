@@ -64,6 +64,3 @@ can access `~/remote` and `~/shared`, nothing else in the home directory.
 
 - On the desktop, use `opencode-remote` instead of `opencode` for `~/remote`;
   it shares sessions with the phone.
-- Git in `~/remote` projects only works through OpenCode, by design.
-- To add a project, move it into `~/remote` and run
-  `sudo systemd-tmpfiles --create`.

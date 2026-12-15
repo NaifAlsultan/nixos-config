@@ -1,7 +1,6 @@
 {
   systemd.tmpfiles.rules = [
-    # Group bits are the ACL mask for opencode-remote.
-    "d /home/naif/shared 0770 naif users - -"
+    "d /home/naif/shared 0700 naif users - -"
   ];
 
   services.samba = {
@@ -26,9 +25,8 @@
         "guest ok" = "no";
         "valid users" = "naif";
         "vfs objects" = "streams_xattr";
-        # Group bits are the ACL mask for opencode-remote.
-        "create mask" = "0660";
-        "directory mask" = "0770";
+        "create mask" = "0600";
+        "directory mask" = "0700";
       };
     };
   };

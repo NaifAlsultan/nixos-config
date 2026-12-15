@@ -8,7 +8,6 @@
 
 let
   hm = config.home-manager.users.naif;
-  user = "opencode-remote";
   stateDir = "/var/lib/opencode-remote";
   workspace = "/home/naif/remote";
   shared = "/home/naif/shared";
@@ -26,7 +25,7 @@ let
     '';
   };
   agentBrowser = inputs.agent-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  remoteProfiles = "${stateDir}/.local/share/agent-browser/profiles";
+  profiles = "${hm.xdg.dataHome}/agent-browser/profiles";
   claude = hm.programs.claude-code.finalPackage;
 
   configDir = pkgs.linkFarm "opencode-remote-config" (
@@ -40,19 +39,8 @@ let
     lib.generators.toGitINI {
       inherit (hm.programs.git.settings) user;
       init.defaultBranch = "main";
-      safe.directory = "*";
     }
   );
-
-  acl = lib.concatStringsSep "," [
-    "u:${user}:rwX"
-    "u:naif:rwX"
-    "d:u::rwx"
-    "d:u:${user}:rwx"
-    "d:u:naif:rwx"
-    "d:g::-"
-    "d:o::-"
-  ];
 
   startServer = pkgs.writeShellScript "start-opencode-remote" ''
     OPENCODE_PASSWORD="$(< "$CREDENTIALS_DIRECTORY/password")"
@@ -67,7 +55,6 @@ let
       pkgs.curl
       pkgs.jq
       pkgs.qrencode
-      pkgs.util-linux
       agentBrowser
       config.services.tailscale.package
     ];
@@ -86,35 +73,11 @@ let
           ;;
         claude-login)
           cd /
-          exec sudo -u ${user} -H ${claude}/bin/claude auth login
+          HOME=${stateDir} exec ${claude}/bin/claude auth login
           ;;
         browser-login)
-          name=''${2-main}
-          if [[ ! $name =~ ^[A-Za-z0-9_-]{1,40}$ ]]; then
-            echo "A profile name is 1 to 40 letters, digits, - or _." >&2
-            exit 2
-          fi
-          agent-browser login "$name"
-          ours=''${XDG_DATA_HOME:-$HOME/.local/share}/agent-browser/profiles/$name
-          theirs=${remoteProfiles}/$name
-          sudo install -d -m 0700 -o ${user} -g ${user} ${stateDir}/.local ${stateDir}/.local/share ${stateDir}/.local/share/agent-browser ${remoteProfiles}
-          if sudo test -e "$theirs/lock" && ! sudo flock --nonblock "$theirs/lock" true; then
-            echo "The server's agents are using the profile $name. Try again once they've closed it." >&2
-            exit 1
-          fi
-          sudo rm -rf "$theirs.new"
-          copied=0
-          flock --nonblock --conflict-exit-code 75 "$ours/lock" sudo cp -a "$ours" "$theirs.new" || copied=$?
-          if [[ $copied == 75 ]]; then
-            echo "Your agents are using the profile $name. Try again once they've closed it." >&2
-            exit 1
-          elif [[ $copied != 0 ]]; then
-            exit "$copied"
-          fi
-          sudo chown -R ${user}:${user} "$theirs.new"
-          sudo rm -rf "$theirs"
-          sudo mv "$theirs.new" "$theirs"
-          echo "Copied the profile $name to the remote server. If it's new there, restart the server so its agents see it:"
+          agent-browser login "''${2-main}"
+          echo "If the profile is new, restart the server so its agents see it:"
           echo "  sudo systemctl restart opencode-remote"
           ;;
         help | -h | --help)
@@ -124,7 +87,7 @@ let
           echo "  claude-login  sign the server in to Claude"
           echo "  browser-login [name]"
           echo "                sign in to sites in your agent-browser profile (default: main),"
-          echo "                then copy it to the server for its agents"
+          echo "                which the server's agents share"
           echo "  (otherwise)   run opencode against the sandboxed server, in ~/remote"
           echo "                unless already in ~/remote or ~/shared"
           ;;
@@ -140,25 +103,17 @@ let
   };
 in
 {
-  users.users.${user} = {
-    isSystemUser = true;
-    group = user;
-    home = stateDir;
-  };
-  users.groups.${user} = { };
-
   environment.systemPackages = [ opencodeRemote ];
 
   services.tailscale.enable = true;
 
   systemd.tmpfiles.rules = [
-    "d ${workspace} 0770 naif users - -"
-    "A+ ${workspace} - - - - ${acl}"
-    "A+ ${shared} - - - - ${acl}"
-    # naif's git then refuses these repos, so their hooks and config can't run as naif.
-    "z ${workspace}/*/.git - ${user} - -"
-    # systemd creates it as root for the config bind mount.
-    "d ${stateDir}/.config 0700 ${user} ${user} - -"
+    "d ${workspace} 0700 naif users - -"
+    "d ${stateDir}/.config 0700 naif users - -"
+    "d ${stateDir}/.local 0700 naif users - -"
+    "d ${stateDir}/.local/share 0700 naif users - -"
+    "d ${stateDir}/.local/share/agent-browser 0700 naif users - -"
+    "d ${profiles} 0700 naif users - -"
   ];
 
   systemd.services.opencode-remote-password = {
@@ -205,19 +160,26 @@ in
     };
     serviceConfig = {
       Type = "simple";
-      User = user;
-      Group = user;
-      StateDirectory = user;
+      User = "naif";
+      Group = "users";
+      StateDirectory = "opencode-remote";
       StateDirectoryMode = "0700";
       WorkingDirectory = workspace;
       LoadCredential = "password:${passwordFile}";
-      ExecStart = startServer;
+      ExecStart = "${pkgs.tini}/bin/tini -- ${startServer}";
       Restart = "always";
       RestartSec = 10;
 
+      ProtectHome = "tmpfs";
+      PrivatePIDs = true;
+      InaccessiblePaths = [
+        "-/run/user"
+        "-/run/dbus"
+      ];
       BindPaths = [
         workspace
         shared
+        "${profiles}:${stateDir}/.local/share/agent-browser/profiles"
       ];
       BindReadOnlyPaths = [ "${configDir}:${stateDir}/.config/opencode" ];
 
@@ -235,11 +197,9 @@ in
         "fd7a:115c:a1e0::53"
       ];
 
-      UMask = "0077";
       NoNewPrivileges = true;
       CapabilityBoundingSet = "";
       ProtectSystem = "strict";
-      ProtectHome = "tmpfs";
       PrivateTmp = true;
       PrivateDevices = false;
       DevicePolicy = "closed";
