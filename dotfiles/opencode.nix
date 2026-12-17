@@ -40,7 +40,7 @@ in
       shell = "${pkgs.bash}/bin/bash";
       share = "disabled";
       default_agent = "assistant";
-      model = "opencode-go/deepseek-v4.1-flash";
+      model = "claude-agent/opus";
     };
     context = ''
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
