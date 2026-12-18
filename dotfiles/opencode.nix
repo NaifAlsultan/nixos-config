@@ -27,7 +27,8 @@ in
       postBuild = ''
         wrapProgram $out/bin/opencode \
           --set OPENCODE_DISABLE_CLAUDE_CODE 1 \
-          --set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1
+          --set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 \
+          --set OPENCODE_DISABLE_FREE_MODELS 1
       '';
       inherit (unstable.opencode) meta version;
     };
