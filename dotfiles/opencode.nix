@@ -11,7 +11,7 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   upstream = inputs.opencode.packages.${system};
   opencodeSrc = inputs.opencode.outPath;
-  # opencode v2.6.4's nix/hashes.json lags behind its Cargo.lock.
+  # Upstream's nix/hashes.json can lag its Cargo.lock (v2.6.6 pins an older rune rev).
   desktopHashes =
     let
       base = (builtins.fromJSON (builtins.readFile "${opencodeSrc}/nix/hashes.json")).desktop;
@@ -19,15 +19,13 @@ let
     base
     // {
       cargoGit = base.cargoGit // {
-        "https://github.com/anomalyco/psychoscript#8e22e3f360341c831c7483b6fa3589da310fd180" =
-          "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
-        "https://github.com/anomalyco/rune#0762f0724dee1661040455f44d7d7178e71410d8" =
-          "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+        "https://github.com/anomalyco/rune#be9106a4ece0e1b6c0dcfface706f5f8272f8732" =
+          "sha256-1910Zrc6xcPbNe8SadENjexA6NdXeo3gdGVJWoLD9oo=";
       };
     };
   desktop = unstable.callPackage "${opencodeSrc}/nix/desktop.nix" {
     opencode = upstream.opencode;
-    rev = inputs.opencode.rev or "a448ad5c1c124f63b3395a2099a9f19269282247";
+    rev = inputs.opencode.rev or "bd15a6c20e7fc1af357e209f5627f184e644c40c";
     desktopHashes = desktopHashes;
   };
   toolPackages = [
