@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   unstable,
@@ -7,6 +8,33 @@
 }:
 
 let
+  system = pkgs.stdenv.hostPlatform.system;
+  upstream = inputs.opencode.packages.${system};
+  opencodeSrc = inputs.opencode.outPath;
+  # opencode v2.6.4's nix/hashes.json lags behind its Cargo.lock.
+  desktopHashes =
+    let
+      base = (builtins.fromJSON (builtins.readFile "${opencodeSrc}/nix/hashes.json")).desktop;
+    in
+    base
+    // {
+      cargoGit = base.cargoGit // {
+        "https://github.com/anomalyco/psychoscript#8e22e3f360341c831c7483b6fa3589da310fd180" =
+          "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
+        "https://github.com/anomalyco/rune#0762f0724dee1661040455f44d7d7178e71410d8" =
+          "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+      };
+    };
+  desktop = unstable.callPackage "${opencodeSrc}/nix/desktop.nix" {
+    opencode = upstream.opencode;
+    rev = inputs.opencode.rev or "a448ad5c1c124f63b3395a2099a9f19269282247";
+    desktopHashes = desktopHashes;
+  };
+  toolPackages = [
+    pkgs.python3
+    pkgs.jq
+    pkgs.poppler-utils
+  ];
   # Home Manager's `tui` option writes tui.json, which OpenCode 2 no longer reads.
   cliSettings = (pkgs.formats.json { }).generate "cli.json" {
     "$schema" = "https://opencode.ai/v2/cli.json";
@@ -22,7 +50,7 @@ in
     enable = true;
     package = pkgs.symlinkJoin {
       name = "opencode";
-      paths = [ unstable.opencode ];
+      paths = [ upstream.opencode ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         wrapProgram $out/bin/opencode \
@@ -30,18 +58,15 @@ in
           --set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 \
           --set OPENCODE_DISABLE_FREE_MODELS 1
       '';
-      inherit (unstable.opencode) meta version;
+      inherit (upstream.opencode) meta version;
     };
-    extraPackages = [
-      pkgs.python3
-      pkgs.jq
-      pkgs.poppler-utils
-    ];
+    extraPackages = toolPackages;
     settings = {
       shell = "${pkgs.bash}/bin/bash";
       share = "disabled";
       default_agent = "assistant";
       model = "claude-agent/opus";
+      plugins = [ "-opencode.browser" ];
     };
     context = ''
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
@@ -76,6 +101,22 @@ in
       Answer the question above without taking action. Look into it as much as you need, but don't change, create, or send anything. If an action would help, describe it.
     '';
   };
+
+  home.packages = [
+    (pkgs.symlinkJoin {
+      name = "opencode-desktop";
+      paths = [ desktop ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/opencode-desktop \
+          --set OPENCODE_DISABLE_CLAUDE_CODE 1 \
+          --set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC 1 \
+          --set OPENCODE_DISABLE_FREE_MODELS 1 \
+          --prefix PATH : ${lib.makeBinPath toolPackages}
+      '';
+      inherit (desktop) meta version;
+    })
+  ];
 
   xdg.configFile."opencode/plugins/claude-websearch.ts".source = ./opencode-claude-websearch.ts;
 

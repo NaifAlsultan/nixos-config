@@ -12,6 +12,10 @@
       url = "github:NaifAlsultan/agent-browser";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    opencode = {
+      url = "github:anomalyco/opencode/v2.6.4";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
