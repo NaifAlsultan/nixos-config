@@ -25,6 +25,7 @@ let
     '';
   };
   agentBrowser = inputs.agent-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  desktop = "${hm.home.path}/bin/opencode-desktop";
   profiles = "${hm.xdg.dataHome}/agent-browser/profiles";
   claude = hm.programs.claude-code.finalPackage;
 
@@ -71,6 +72,9 @@ let
           echo "$link"
           echo "The link works once, within 5 minutes. The app or browser then stays signed in for 30 days."
           ;;
+        desktop)
+          OPENCODE_SERVER_PASSWORD=$(< ${passwordFile}) exec ${desktop} --server "$url" --directory ${workspace} "''${@:2}"
+          ;;
         claude-login)
           cd /
           HOME=${stateDir} exec ${claude}/bin/claude auth login
@@ -81,9 +85,10 @@ let
           echo "  sudo systemctl restart opencode-remote"
           ;;
         help | -h | --help)
-          echo "usage: opencode-remote [pair | claude-login | browser-login [name] | OPENCODE ARGS...]"
+          echo "usage: opencode-remote [pair | desktop | claude-login | browser-login [name] | OPENCODE ARGS...]"
           echo
           echo "  pair          print a one-time pairing link and QR code for the app or a browser"
+          echo "  desktop       open OpenCode Desktop on the sandboxed server in ~/remote"
           echo "  claude-login  sign the server in to Claude"
           echo "  browser-login [name]"
           echo "                sign in to sites in your agent-browser profile (default: main),"
@@ -103,7 +108,18 @@ let
   };
 in
 {
-  environment.systemPackages = [ opencodeRemote ];
+  environment.systemPackages = [
+    opencodeRemote
+    (pkgs.makeDesktopItem {
+      name = "ai.opencode.remote";
+      desktopName = "OpenCode Remote";
+      exec = "${opencodeRemote}/bin/opencode-remote desktop";
+      icon = "ai.opencode.desktop";
+      startupWMClass = "ai.opencode.desktop";
+      terminal = false;
+      categories = [ "Development" ];
+    })
+  ];
 
   services.tailscale.enable = true;
 
