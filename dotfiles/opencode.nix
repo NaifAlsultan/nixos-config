@@ -11,7 +11,7 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   upstream = inputs.opencode.packages.${system};
   opencodeSrc = inputs.opencode.outPath;
-  # Upstream's nix/hashes.json can lag its Cargo.lock (v2.6.6 pins an older rune rev).
+  # Upstream's nix/hashes.json can lag its Cargo.lock (v2.6.7 pins an older rune rev).
   desktopHashes =
     let
       base = (builtins.fromJSON (builtins.readFile "${opencodeSrc}/nix/hashes.json")).desktop;
@@ -19,13 +19,13 @@ let
     base
     // {
       cargoGit = base.cargoGit // {
-        "https://github.com/anomalyco/rune#be9106a4ece0e1b6c0dcfface706f5f8272f8732" =
-          "sha256-1910Zrc6xcPbNe8SadENjexA6NdXeo3gdGVJWoLD9oo=";
+        "https://github.com/anomalyco/rune#cf16c6a1109477a8efe848cc8884134ba3d01334" =
+          "sha256-u1mDfwn7GY+5Y6fd5sExWX/+9x9VWvkZ5svAP5J2kqI=";
       };
     };
   desktop = unstable.callPackage "${opencodeSrc}/nix/desktop.nix" {
     opencode = upstream.opencode;
-    rev = inputs.opencode.rev or "bd15a6c20e7fc1af357e209f5627f184e644c40c";
+    rev = inputs.opencode.rev or "adc701182843aa571988547015c31c3117d3b82f";
     desktopHashes = desktopHashes;
   };
   toolPackages = [
