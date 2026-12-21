@@ -19,6 +19,7 @@
   home.packages = with pkgs; [
     wl-clipboard
     libreoffice
+    hunspellDicts.en_US
   ];
 
   services.hyprpolkitagent.enable = true;
