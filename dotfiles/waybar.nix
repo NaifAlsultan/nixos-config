@@ -1,9 +1,14 @@
+{ unstable, ... }:
+
 let
   theme = import ./theme.nix;
 in
 {
   programs.waybar = {
     enable = true;
+    # Waybar < 0.16 sends legacy `dispatch workspace N` on workspace clicks, which
+    # Hyprland rejects in Lua config mode. Drop once stable nixpkgs has >= 0.16.
+    package = unstable.waybar;
     systemd.enable = true;
 
     settings.mainBar = {
