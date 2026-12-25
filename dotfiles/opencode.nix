@@ -64,7 +64,15 @@ in
       share = "disabled";
       default_agent = "assistant";
       model = "claude-agent/opus";
-      plugins = [ "-opencode.browser" ];
+      plugins = [
+        "-opencode.browser"
+        "-opencode.provider.claude-context-caps"
+        "-opencode.provider.openai-context-caps"
+      ];
+      compaction = {
+        auto = false;
+        background = false;
+      };
     };
     context = ''
       Don't write code comments unless absolutely necessary. If a reader could work it out from the code, however long that takes, leave the comment out.
