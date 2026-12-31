@@ -116,6 +116,9 @@ in
       ]]
       hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(logoutCommand))
 
+      hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd([[geom=$(slurp -d) && grim -g "$geom" - | wl-copy --type image/png]]))
+      hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy --type image/png"))
+
       hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%+"), { locked = true, repeating = true })
       hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 5%-"), { locked = true, repeating = true })
       hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_SINK@ toggle"), { locked = true })

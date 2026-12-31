@@ -18,6 +18,8 @@
 
   home.packages = with pkgs; [
     wl-clipboard
+    grim
+    slurp
     libreoffice
     hunspellDicts.en_US
   ];
