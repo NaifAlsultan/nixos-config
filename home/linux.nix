@@ -1,5 +1,8 @@
 { pkgs, ... }:
 
+let
+  hunspellArabic = pkgs.callPackage ../pkgs/hunspell-ar.nix { };
+in
 {
   imports = [
     ../dotfiles/default-apps.nix
@@ -22,6 +25,7 @@
     slurp
     libreoffice
     hunspellDicts.en_US
+    hunspellArabic
   ];
 
   services.hyprpolkitagent.enable = true;
