@@ -3,14 +3,16 @@
 {
   fonts.packages = [ pkgs.noto-fonts ];
 
+  # The UI variants draw dotted letters like ج whole. The others add the dots
+  # as positioned marks, which OpenCode Desktop misplaces.
   fonts.fontconfig.defaultFonts = {
     sansSerif = [
       "Noto Sans"
-      "Noto Sans Arabic"
+      "Noto Sans Arabic UI"
     ];
     serif = [
       "Noto Serif"
-      "Noto Naskh Arabic"
+      "Noto Naskh Arabic UI"
     ];
   };
 
@@ -26,7 +28,7 @@
         <test name="charset" compare="not_eq"><charset><int>0x10FFFF</int></charset></test>
         <edit name="family" mode="append" binding="strong">
           <string>Noto Sans</string>
-          <string>Noto Sans Arabic</string>
+          <string>Noto Sans Arabic UI</string>
         </edit>
       </match>
     </fontconfig>
